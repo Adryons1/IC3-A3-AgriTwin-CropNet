@@ -1,0 +1,13 @@
+test_years,method,n_counties,n_test_county_years,MAE_BU_AC,MAE_CI95_low,MAE_CI95_high,RMSE_BU_AC,RMSE_CI95_low,RMSE_CI95_high,split,model_seed,bootstrap_seed,bootstrap_reps
+2020,Media istorica locala,30,30,27.597,21.798,33.715,32.32,25.649,38.391,rolling temporal,42,202603,5000
+2020,Persistenta,30,30,28.137,22.287,34.268,32.673,25.994,38.989,rolling temporal,42,202603,5000
+2020,Random Forest,30,30,25.306,19.466,31.541,30.395,23.588,36.556,rolling temporal,42,202603,5000
+2021,Media istorica locala,30,30,14.163,10.347,18.352,18.051,13.677,21.919,rolling temporal,42,202603,5000
+2021,Persistenta,30,30,33.173,25.89,40.883,39.298,31.03,46.612,rolling temporal,42,202603,5000
+2021,Random Forest,30,30,19.567,15.847,23.232,22.129,18.597,25.352,rolling temporal,42,202603,5000
+2022,Media istorica locala,30,30,11.471,8.685,14.347,14.012,11.163,16.541,rolling temporal,42,202603,5000
+2022,Persistenta,30,30,13.22,10.166,16.55,15.937,12.731,19.08,rolling temporal,42,202603,5000
+2022,Random Forest,30,30,31.036,26.384,35.59,33.558,29.097,37.675,rolling temporal,42,202603,5000
+2020-2022,Media istorica locala,30,90,17.744,15.175,20.503,22.853,19.275,26.269,rolling temporal,42,202603,5000
+2020-2022,Persistenta,30,90,24.843,20.147,29.72,30.908,25.014,36.196,rolling temporal,42,202603,5000
+2020-2022,Random Forest,30,90,25.303,22.154,28.447,29.096,25.807,32.215,rolling temporal,42,202603,5000
