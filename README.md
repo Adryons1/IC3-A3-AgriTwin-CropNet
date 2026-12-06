@@ -1,82 +1,79 @@
-# A3 — AgriTwin
-### Estimarea randamentului porumbului în Iowa
+# AgriTwin — estimarea randamentului porumbului în Iowa
 
-**Inteligență Computațională III · Master SIVA · Checkpoint 2**  
-**Dumitru Florin-Adrian**
+**Inteligență Computațională III · Master SIVA · A3**  
+Dumitru Florin-Adrian
 
-## Despre proiect
+Proiectul urmărește estimarea randamentului anual al porumbului la nivel de comitat în statul Iowa (SUA). Rezultatul ar urma să sprijine planificarea veniturilor agricole înainte de recoltare, ideal folosind date meteorologice și satelitare disponibile până la 31 august.
 
-Proiectul urmărește estimarea randamentului porumbului la nivel de comitat (*county*) în statul Iowa, SUA. Ideea este de a obține o estimare utilă pentru planificarea veniturilor agricole înainte de recoltare, folosind datele disponibile din anii anteriori și, în etapele următoare, informații meteorologice și satelitare.
+În primele experimente am pornit de la o referință mai simplă, bazată pe istoricul randamentelor USDA. Aceasta ajută la verificarea protocolului de evaluare înainte de integrarea surselor multimodale.
 
-Pentru acest checkpoint am pornit de la un experiment mai simplu, bazat pe istoricul randamentului. Scopul a fost să stabilesc o referință de comparație (*baseline*) și un protocol de evaluare pe care să le pot folosi ulterior pentru modelele multimodale.
+## Date
 
-## Date utilizate
+Am utilizat partea USDA din [CropNet](https://huggingface.co/datasets/CropNet/CropNet), pentru **30 de comitate din Iowa, 2017–2022**. Fișierul `data/usda_corn_iowa_pilot30_2017_2022.csv` are **180 de înregistrări comitat × an** și ținta `yield_bu_ac`, în bushels/acru. Pilotul nu este un eșantion aleatoriu al tuturor comitatelor din Iowa.
 
-Am folosit înregistrările USDA incluse în setul de date [CropNet](https://huggingface.co/datasets/CropNet/CropNet), pentru cultura porumbului:
+Predictorii sunt calculați numai din randamentele **anterioare anului prezis**: `lag1`, `lag2`, `history_mean`, `history_std`, `last3_mean` și `yearly_change`. Datele Sentinel-2 și WRF-HRRR nu sunt încă integrate, deci rezultatele de mai jos nu reprezintă predicții bazate pe condițiile sezonului în curs.
 
-- **Regiune:** Iowa, SUA
-- **Perioadă:** 2017–2022
-- **Eșantion:** 30 de comitate cu înregistrări complete în cei șase ani
-- **Unitate de analiză:** comitat × an (180 de înregistrări)
-- **Variabilă prezisă:** randamentul anual al porumbului, în bushels/acru (BU/AC)
+## Etapele de evaluare
 
-Subsetul folosit în experiment se găsește în `data/usda_corn_iowa_pilot30_2017_2022.csv`.
+- **CP2:** test temporal pentru anul 2022; baseline media istorică versus persistență și Random Forest.
+- **CP3:** evaluare de tip *rolling* pe 2020, 2021 și 2022, cu intervale bootstrap de 95% pe comitate.
+- **CP4:** evaluare mai dificilă, în care fiecare model RF prezice **comitate excluse din antrenarea sa**, în ani ulteriori celor de antrenare. Sunt comparate patru seturi de descriptori istorici USDA.
 
-## Metodă și protocol experimental
+La CP4 am folosit **5 grupuri de câte 6 comitate** (`seed=42`). Pentru fiecare an-țintă din 2020–2022, RF învață numai din celelalte 24 de comitate, folosind exemple din 2019 până în anul anterior testului. Istoricul vechi al comitatului de test rămâne disponibil pentru construirea predictorilor și pentru baseline. Grupurile sunt aleatoare, **nu** regiuni geografice compacte.
 
-Am comparat două moduri de reprezentare a istoricului: o reprezentare numerică formată din șase caracteristici (randamentele din ultimii doi ani, media și abaterea standard istorice, media ultimilor trei ani și variația dintre ultimii doi ani) și o reprezentare simplă, bazată pe media istorică a fiecărui comitat.
+Random Forest are 300 de arbori, `max_depth=5`, `min_samples_leaf=3` și `random_state=42`. Hiperparametrii au fost păstrați pentru toate variantele.
 
-Au fost evaluate trei metode:
+## Rezultate CP4 — anul 2022
 
-1. **Media istorică locală** — predicția este media randamentelor din anii precedenți.
-2. **Persistența** — predicția este randamentul înregistrat în anul precedent.
-3. **Random Forest Regressor** — model antrenat pe cele șase caracteristici istorice.
+| Variantă | MAE (BU/AC) | RMSE (BU/AC) | ΔMAE față de media istorică |
+|:--|--:|--:|--:|
+| **Media istorică** | **11,47** | **14,01** | **0,00** |
+| Persistență | 13,22 | 15,94 | +1,75 |
+| RF fără lag-uri | 15,63 | 17,92 | +4,16 |
+| RF doar cu `lag1` | 17,66 | 21,88 | +6,19 |
+| RF cu toți descriptorii USDA | 30,94 | 33,73 | +19,47 |
+| RF fără agregări istorice | 31,98 | 34,68 | +20,51 |
 
-Pentru test am separat complet **anul 2022**. Modelul Random Forest este antrenat pe observațiile pentru anii-țintă 2019–2021 (90 de exemple), folosind doar informații din anii anteriori fiecărei predicții. Cele 30 de observații din 2022 sunt folosite exclusiv pentru evaluare.
+*MAE mai mic indică o eroare mai mică. Diferența pozitivă față de baseline înseamnă deteriorarea rezultatului.*
 
-Random Forest utilizează 300 de arbori, adâncime maximă 5, `min_samples_leaf=3` și `random_state=42`. Performanța este măsurată prin **MAE** și **RMSE**, ambele în BU/AC.
+Intervalul bootstrap de 95% pentru `ΔMAE` al variantei RF cu toți descriptorii față de media istorică este **[+14,68; +23,80] BU/AC**. Rezultatul este nefavorabil modelului RF. Pentru intervale am resamplat cele 30 de comitate în perechi cu predicțiile și țintele lor, de 5.000 de ori; RF nu a fost reantrenat la resamplare.
 
-Aceasta este o evaluare temporală cu 2022 ca an de test, nu încă o evaluare *leave-one-year-out* completă.
+Pe toate cele trei perioade de test **2020–2022**, MAE total este **17,74 BU/AC** pentru media istorică și **25,93 BU/AC** pentru RF cu toți predictorii.
 
-## Rezultate CP2
+![Ablația CP4 (anul 2022)](outputs/ablation_cp4_A3.png)
 
-| Metodă | MAE (BU/AC) | RMSE (BU/AC) |
-|:--|--:|--:|
-| **Media istorică locală** | **11,47** | **14,01** |
-| Persistență | 13,22 | 15,94 |
-| Random Forest | 31,04 | 33,56 |
+### Ce măsoară ablația
 
-![Comparația erorilor obținute pe anul 2022](outputs/comparison_2022.png)
+Am eliminat pe rând grupuri de predictori derivați din **aceeași sursă USDA**. Acest experiment nu permite concluzii despre contribuția datelor meteorologice sau satelitare. O ablație de surse propriu-zisă — de exemplu HRRR versus HRRR + Sentinel-2 — este **neexecutată** la CP4, deoarece fișierele respective nu sunt încă aliniate la nivel de comitat și an. Situația fiecărei surse este păstrată explicit în `outputs/source_availability_cp4_A3.csv`.
 
-În acest experiment, media istorică a avut cele mai mici erori. Random Forest nu a îmbunătățit rezultatul pe anul 2022, ceea ce arată că un model mai complex nu este neapărat mai potrivit pentru un eșantion mic și o reprezentare limitată la istoricul randamentelor. Rezultatul reprezintă un punct de plecare pentru comparațiile următoare, nu o concluzie despre performanța Random Forest pe datele CropNet complete.
-
-## Rularea experimentului
-
-Proiectul folosește Python, pandas, NumPy, scikit-learn și Matplotlib. Din directorul repository-ului:
+## Cum se rulează
 
 ```bash
 python -m pip install -r requirements.txt
 python run_cp2.py
+python run_cp3.py
+python run_cp4.py
 ```
 
-Scriptul citește datele din `data/`, construiește caracteristicile, antrenează modelul și salvează rezultatele în `outputs/`:
+Pentru CP4 sunt produse:
 
 | Fișier | Conținut |
 |:--|:--|
-| `metrics_2022.csv` | MAE și RMSE pentru cele trei metode |
-| `predictions_2022.csv` | Valorile reale și predicțiile pentru fiecare comitat |
-| `feature_matrix_2019_2022.csv` | Caracteristicile istorice calculate |
-| `comparison_2022.png` | Graficul comparativ al erorilor |
-| `protocol.json` | Parametrii experimentului |
+| `ablation_cp4_A3.csv` | MAE, RMSE, intervale bootstrap și diferențe față de baseline |
+| `outputs/predictions_cp4_A3.csv` | Predicțiile pentru fiecare comitat și an testat |
+| `outputs/ablation_cp4_A3.png` | Figura comparativă pentru 2022 |
+| `outputs/source_availability_cp4_A3.csv` | Sursele folosite și sursele încă indisponibile |
+| `outputs/protocol_cp4_A3.json` | Grupurile de comitate, anii, seed-urile și parametrii |
+| `Methods_A3_CP4.md` | Draftul secțiunii Methods |
 
-## Limite și continuarea proiectului
+## Interpretare și continuare
 
-Experimentul CP2 folosește **doar istoricul randamentelor USDA**. Datele Sentinel-2 și WRF-HRRR nu sunt încă incluse, astfel că rezultatele nu reprezintă o prognoză în timpul sezonului de vegetație. În plus, pilotul cu 30 de comitate este restrâns, iar evaluarea acoperă un singur an de test.
+Datele existente arată că istoricul anual singur nu este suficient pentru a justifica un Random Forest mai complex. La CP4 păstrez întrebarea de cercetare și tema A3, dar propun să schimb reprezentarea de intrare: mai întâi variabile meteorologice disponibile până la 31 august, apoi indici de vegetație Sentinel-2 acolo unde există acoperire.
 
-În etapa următoare voi verifica disponibilitatea și alinierea datelor satelitare și meteorologice pe comitat și an. Pentru predicțiile din timpul sezonului voi păstra doar observațiile disponibile până la **31 august**. Ulterior, voi compara modelele bazate pe vreme și satelit cu baseline-urile de aici și voi extinde evaluarea temporală.
+Limitările actuale sunt mărimea și selecția pilotului, grupurile de comitate necontigue și lipsa datelor din sezonul curent. Rezultatele sunt utile ca diagnostic și punct de referință, nu ca demonstrație a unui model operațional de prognoză la 31 august.
 
 ## Referințe
 
-- [CropNet — dataset](https://huggingface.co/datasets/CropNet/CropNet)
-- [CropNet — repository-ul autorilor](https://github.com/fudonglin/CropNet)
-- Lin et al. (2024), *An Open and Large-Scale Dataset for Multi-Modal Climate Change-aware Crop Yield Predictions*, KDD. [Articol](https://arxiv.org/abs/2406.06081)
+- [CropNet — set de date](https://huggingface.co/datasets/CropNet/CropNet)
+- [CropNet — codul autorilor](https://github.com/fudonglin/CropNet)
+- Lin et al. (2024), *An Open and Large-Scale Dataset for Multi-Modal Climate Change-aware Crop Yield Predictions*, [arXiv:2406.06081](https://arxiv.org/abs/2406.06081)
