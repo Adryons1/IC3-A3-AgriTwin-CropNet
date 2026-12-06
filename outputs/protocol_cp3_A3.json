@@ -1,0 +1,54 @@
+{
+  "project": "IC3-A3-CP3",
+  "dataset": "CropNet / USDA Corn, Iowa, pilot 30 counties, 2017-2022",
+  "test_years": [
+    2020,
+    2021,
+    2022
+  ],
+  "folds": [
+    {
+      "test_year": 2020,
+      "training_target_years": "2019-2019",
+      "n_train": 30,
+      "n_test": 30,
+      "model_seed": 42
+    },
+    {
+      "test_year": 2021,
+      "training_target_years": "2019-2020",
+      "n_train": 60,
+      "n_test": 30,
+      "model_seed": 42
+    },
+    {
+      "test_year": 2022,
+      "training_target_years": "2019-2021",
+      "n_train": 90,
+      "n_test": 30,
+      "model_seed": 42
+    }
+  ],
+  "model": "RandomForestRegressor",
+  "features": [
+    "lag1",
+    "lag2",
+    "history_mean",
+    "history_std",
+    "last3_mean",
+    "yearly_change"
+  ],
+  "random_forest_parameters": {
+    "n_estimators": 300,
+    "max_depth": 5,
+    "min_samples_leaf": 3,
+    "random_state": 42
+  },
+  "comparison_baseline": "Historical mean of preceding years for each county",
+  "confidence_intervals": "95% percentile paired county-cluster bootstrap; entire county trajectory resampled together for pooled 2020-2022",
+  "bootstrap_reps": 5000,
+  "bootstrap_seed": 202603,
+  "training_protocol": "For each test year y, train only on target years 2019..y-1; features computed from targets strictly before example year.",
+  "not_used": "Sentinel-2 / WRF-HRRR; no current-season remote sensing or meteorological predictors",
+  "limitations": "Pilot of 30 not-randomly sampled counties; bootstrap CIs describe sampling variability within pilot, not a guarantee for all Iowa counties"
+}

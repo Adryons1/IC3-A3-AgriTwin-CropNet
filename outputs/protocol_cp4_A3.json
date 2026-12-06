@@ -1,0 +1,224 @@
+{
+  "project": "IC3 A3 AgriTwin CP4",
+  "data": "CropNet USDA annual corn yield, 30 Iowa counties, 2017-2022",
+  "unit_of_analysis": "county-year",
+  "test_years": [
+    2020,
+    2021,
+    2022
+  ],
+  "new_case_definition": "Counties unseen by fitted RF; target year later than all training target years",
+  "train_test_rule": "5 disjoint random groups of six counties; for each test year train only on other 24 counties with target years 2019 to test year minus 1. Target county past yields used as prediction features but never for fitting its fold model.",
+  "county_folds": {
+    "19005": 3,
+    "19009": 5,
+    "19011": 5,
+    "19013": 3,
+    "19015": 5,
+    "19017": 2,
+    "19019": 3,
+    "19021": 1,
+    "19023": 5,
+    "19025": 3,
+    "19027": 2,
+    "19029": 4,
+    "19031": 4,
+    "19033": 5,
+    "19037": 4,
+    "19041": 3,
+    "19043": 1,
+    "19045": 4,
+    "19047": 3,
+    "19049": 2,
+    "19055": 2,
+    "19059": 2,
+    "19061": 1,
+    "19065": 4,
+    "19067": 1,
+    "19069": 1,
+    "19073": 2,
+    "19075": 5,
+    "19077": 4,
+    "19081": 1
+  },
+  "fold_sizes": [
+    {
+      "test_year": 2020,
+      "fold": 1,
+      "n_train": 24,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2019"
+    },
+    {
+      "test_year": 2020,
+      "fold": 2,
+      "n_train": 24,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2019"
+    },
+    {
+      "test_year": 2020,
+      "fold": 3,
+      "n_train": 24,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2019"
+    },
+    {
+      "test_year": 2020,
+      "fold": 4,
+      "n_train": 24,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2019"
+    },
+    {
+      "test_year": 2020,
+      "fold": 5,
+      "n_train": 24,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2019"
+    },
+    {
+      "test_year": 2021,
+      "fold": 1,
+      "n_train": 48,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2020"
+    },
+    {
+      "test_year": 2021,
+      "fold": 2,
+      "n_train": 48,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2020"
+    },
+    {
+      "test_year": 2021,
+      "fold": 3,
+      "n_train": 48,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2020"
+    },
+    {
+      "test_year": 2021,
+      "fold": 4,
+      "n_train": 48,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2020"
+    },
+    {
+      "test_year": 2021,
+      "fold": 5,
+      "n_train": 48,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2020"
+    },
+    {
+      "test_year": 2022,
+      "fold": 1,
+      "n_train": 72,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2021"
+    },
+    {
+      "test_year": 2022,
+      "fold": 2,
+      "n_train": 72,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2021"
+    },
+    {
+      "test_year": 2022,
+      "fold": 3,
+      "n_train": 72,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2021"
+    },
+    {
+      "test_year": 2022,
+      "fold": 4,
+      "n_train": 72,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2021"
+    },
+    {
+      "test_year": 2022,
+      "fold": 5,
+      "n_train": 72,
+      "n_test": 6,
+      "train_counties": 24,
+      "test_counties": 6,
+      "train_target_years": "2019-2021"
+    }
+  ],
+  "source_scope": "USDA yield only. No WRF-HRRR/Sentinel-2; cannot claim between-source ablation.",
+  "feature_group_ablation": {
+    "RF_all_USDA": [
+      "lag1",
+      "lag2",
+      "history_mean",
+      "history_std",
+      "last3_mean",
+      "yearly_change"
+    ],
+    "RF_USDA_fara_lag": [
+      "history_mean",
+      "history_std",
+      "last3_mean"
+    ],
+    "RF_USDA_fara_istoric_agregat": [
+      "lag1",
+      "lag2",
+      "yearly_change"
+    ],
+    "RF_USDA_lag1": [
+      "lag1"
+    ]
+  },
+  "rf_params": {
+    "n_estimators": 300,
+    "max_depth": 5,
+    "min_samples_leaf": 3,
+    "random_state": 42,
+    "n_jobs": 1
+  },
+  "bootstrap": {
+    "sampling_unit": "county with all 3 years kept together",
+    "repetitions": 5000,
+    "seed": 202604,
+    "retraining_during_bootstrap": false
+  },
+  "limitations": [
+    "Five county groups are random, not contiguous geographic blocks.",
+    "Pilot is 30 nonrandomly selected counties.",
+    "Historical county yields required at inference; no in-season data.",
+    "Intervals conditional on trained models and pilot; not a statewide generalization guarantee."
+  ]
+}

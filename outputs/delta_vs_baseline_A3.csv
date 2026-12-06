@@ -1,0 +1,5 @@
+test_years,comparison,delta_MAE_BU_AC,delta_MAE_CI95_low,delta_MAE_CI95_high,CI_excludes_zero,n_counties,bootstrap_reps
+2020,RF minus historical mean,-2.291,-4.048,-0.586,True,30,5000
+2021,RF minus historical mean,5.404,1.444,9.677,True,30,5000
+2022,RF minus historical mean,19.564,14.722,23.789,True,30,5000
+2020-2022,RF minus historical mean,7.559,5.285,9.801,True,30,5000

@@ -1,0 +1,4 @@
+source,included_in_CP4,status,unit,ablation_status
+USDA annual corn yield,YES,Measured: all RF variants use USDA-derived prior-yield features,BU/AC,Feature-group ablation completed
+WRF-HRRR meteorology,NO,Not downloaded/aligned by county-year and Aug 31 cutoff,not applicable,NOT EVALUATED
+Sentinel-2 observations,NO,Not downloaded/aligned by county-year and Aug 31 cutoff,not applicable,NOT EVALUATED
